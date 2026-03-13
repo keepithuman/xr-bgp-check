@@ -1,0 +1,48 @@
+decorators:
+  - name: xr-bgp-check
+    schema:
+      $id: xr-bgp-check
+      $schema: https://json-schema.org/draft/202012/schema
+      properties:
+        device_ip:
+          type: string
+          description: "Target Cisco IOS-XR device IP address"
+          examples: ["172.20.100.63"]
+        device_type:
+          type: string
+          description: "Netmiko device type"
+          enum: ["cisco_xr", "cisco_ios", "cisco_nxos"]
+          default: "cisco_xr"
+      required:
+        - device_ip
+      type: object
+      additionalProperties: false
+
+repositories:
+  - name: xr-bgp-check-repo
+    url: https://github.com/keepithuman/xr-bgp-check.git
+    reference: main
+
+services:
+  - name: xr-bgp-check
+    type: python-script
+    description: Connects to a Cisco IOS-XR device, runs show bgp summary, returns parsed neighbor data as JSON
+    filename: main.py
+    working-directory: scripts
+    repository: xr-bgp-check-repo
+    decorator: xr-bgp-check
+    tags:
+      - cisco
+      - xr
+      - bgp
+    secrets:
+      - name: cisco-device-username
+        type: env
+        target: DEVICE_USERNAME
+      - name: cisco-device-password
+        type: env
+        target: DEVICE_PASSWORD
+    runtime:
+      req-file: requirements.txt
+      env:
+        NETMIKO_TIMEOUT: "30"
